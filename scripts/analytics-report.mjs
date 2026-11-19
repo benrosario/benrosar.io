@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 const [report = "overview", ...options] = process.argv.slice(2);
 const allowed = ["overview", "projects", "demo", "placements", "history"];
 if (!allowed.includes(report) || options.some((v) => !["--local", "--remote"].includes(v)) || options.length > 1) {
@@ -8,5 +8,6 @@ if (!allowed.includes(report) || options.some((v) => !["--local", "--remote"].in
 }
 const file = `analytics/reports/${report}.sql`;
 if (!existsSync(file)) throw new Error("Missing report");
-const result = spawnSync(process.execPath, ["node_modules/wrangler/bin/wrangler.js", "d1", "execute", "portfolio-analytics", "--config", "wrangler.jsonc", options[0] ?? "--local", "--file", file], { stdio: "inherit" });
+// Remote --file uses D1's import API, which discards SELECT result rows.
+const result = spawnSync(process.execPath, ["node_modules/wrangler/bin/wrangler.js", "d1", "execute", "portfolio-analytics", "--config", "wrangler.jsonc", options[0] ?? "--local", `--command=${readFileSync(file, "utf8")}`], { stdio: "inherit" });
 process.exit(result.status ?? 1);
