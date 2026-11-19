@@ -16,6 +16,7 @@ import { REDUCED_MOTION_QUERY, TOUR_FIT_QUERY, VIEW_TRANSITION_MS, MOTION_SLACK_
 import { ChatDemo, useDemoClientId } from "./chat-demo";
 import { useTabActive } from "./project-tabs";
 import { SampleChat } from "./sample-chat";
+import { track } from "@/lib/analytics-client";
 
 // The Sierra Class Helper tab: a recorded replay, and the live demo when it is available.
 // Both views stay mounted, so a signed-in conversation survives switching views and tabs.
@@ -54,6 +55,10 @@ export function SierraDemo({ children }: { children: ReactNode }) {
   const show = (next: View, moveFocus = false) => {
     const from = viewRef.current;
     if (next !== from) {
+      if (next === "live") {
+        track("project_engaged", "sierra-class-helper", { reason: "demo" });
+        track("demo_open", "sierra-class-helper");
+      }
       viewRef.current = next;
       const mode = panelMotionMode({
         reducedMotion: window.matchMedia(REDUCED_MOTION_QUERY).matches,

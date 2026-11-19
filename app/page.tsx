@@ -217,6 +217,7 @@ export default function Home() {
             tabs={[
               {
                 id: "sierra",
+                projectId: projects[0].slug,
                 label: projects[0].title,
                 summary: "semantic + IDF keyword search",
                 tourMs: SIERRA_TOUR_MS,
@@ -224,6 +225,7 @@ export default function Home() {
               },
               {
                 id: "practice",
+                projectId: "practice-61a",
                 label: "Berkeley CS61a Practice Tool",
                 summary: "500+ users/month",
                 panel: <PracticePanel />,

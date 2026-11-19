@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "benrosar-io-analytics-maintenance",
+  "main": "analytics/maintenance.ts",
+  "account_id": "abfb73a975a267f55e5755d5cfc9be70",
+  "compatibility_date": "2026-11-18",
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": ["15 3 * * *"] },
+  "d1_databases": [{
+    "binding": "PORTFOLIO_ANALYTICS",
+    "database_name": "portfolio-analytics",
+    "database_id": "39c751b8-0a82-4c81-bc05-53a0c9311a5b",
+    "migrations_dir": "analytics/migrations"
+  }],
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true },
+    "traces": { "enabled": true, "head_sampling_rate": 1 }
+  }
+}

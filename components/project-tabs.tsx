@@ -1,6 +1,7 @@
 "use client";
 
 import "./project-tabs.css";
+import { track, trackingReady } from "@/lib/analytics-client";
 import {
   createContext,
   useCallback,
@@ -39,6 +40,7 @@ import {
 
 export type ProjectTab = {
   id: string;
+  projectId?: string;
   label: string; // always visible
   summary?: string; // one line, only on the selected tab when there is room
   stat?: string; // short figure like "40+ active users", when there is room
@@ -86,6 +88,7 @@ export function ProjectTabs({
   const activeId = view.active;
   const exitingId = view.exiting;
   const [changed, setChanged] = useState(false); // after the first change: text may fade in
+  const [selectionOrigin, setSelectionOrigin] = useState<"initial" | "automatic" | "user">("initial");
   const [tour, setTour] = useState<TourState>("idle");
   const [paused, setPaused] = useState(false);
   // The tour's progress bar is one element that rides on the highlight. It is replaced (so its
@@ -113,7 +116,13 @@ export function ProjectTabs({
   const running = useRef(new Map<string, Animation>()); // panel animations in flight, by tab id
   const settleTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
-  const select = useCallback((id: string) => {
+  const select = useCallback((id: string, origin: "automatic" | "user" = "user", interaction: "pointer" | "keyboard" = "pointer") => {
+    setSelectionOrigin(origin);
+    const project = tabsRef.current.find((tab) => tab.id === id)?.projectId ?? null;
+    if (origin === "user") {
+      track("panel_select", project, { panel_id: id, interaction });
+      if (project) track("project_engaged", project, { reason: "panel_select" });
+    }
     const from = activeRef.current;
     if (id === from) return;
     const list = tabsRef.current;
@@ -141,6 +150,27 @@ export function ProjectTabs({
     // A previous exiting panel, if any, is dropped here: at most one is ever on screen.
     setView({ active: id, exiting: motion?.exit ? from : null, motion });
   }, []);
+
+  useEffect(() => {
+    const panel = panelRefs.current.get(activeId);
+    if (!panel) return;
+    let visible = false;
+    let since = 0;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting && entry.intersectionRatio >= 0.5;
+      if (!visible) since = 0;
+    }, { threshold: [0, 0.5] });
+    observer.observe(panel);
+    const timer = setInterval(() => {
+      if (!visible || document.hidden || !trackingReady()) { since = 0; return; }
+      since ||= performance.now();
+      if (performance.now() - since < 1000) return;
+      const project = tabsRef.current.find((tab) => tab.id === activeId)?.projectId ?? null;
+      track("panel_view", project, { panel_id: activeId, selection_origin: selectionOrigin });
+      clearInterval(timer);
+    }, 250);
+    return () => { observer.disconnect(); clearInterval(timer); };
+  }, [activeId, selectionOrigin]);
 
   // ---- panel transitions ----------------------------------------------------
   // The incoming panel fades in while sliding from the side of travel; the outgoing one
@@ -277,7 +307,7 @@ export function ProjectTabs({
     if (next === -1) return;
     e.preventDefault();
     const id = list[next].id;
-    select(id); // automatic activation
+    select(id, "user", "keyboard"); // keyboard activation is deliberate
     tabRefs.current.get(id)?.focus();
   };
 
@@ -341,7 +371,7 @@ export function ProjectTabs({
     function advance() {
       const step = nextTourStep(list.length, index);
       index = step.index;
-      select(list[index].id); // selection only: no focus change, no announcements
+      select(list[index].id, "automatic"); // selection only: no focus change, no announcements
       if (step.done) {
         stop(); // the bar (full) and the hint ease out while the highlight returns to the first tab
       } else {
@@ -452,7 +482,7 @@ export function ProjectTabs({
                   aria-selected={selected}
                   aria-controls={panelId(tab.id)}
                   tabIndex={selected ? 0 : -1}
-                  onClick={() => select(tab.id)}
+                  onClick={(event) => select(tab.id, "user", event.detail === 0 ? "keyboard" : "pointer")}
                 >
                   <span className="ptabs-label">{tab.label}</span>
                   {(tab.stat || tab.summary) && (
@@ -482,6 +512,7 @@ export function ProjectTabs({
               id={panelId(tab.id)}
               aria-labelledby={tabId(tab.id)}
               className="ptabs-panel"
+              data-project-id={tab.projectId}
               hidden={!selected && !exiting}
               data-exiting={exiting ? "" : undefined}
               aria-hidden={exiting ? true : undefined}

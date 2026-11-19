@@ -1,4 +1,6 @@
 import { parseChatRequest } from "@/lib/chat-request";
+import { after } from "next/server";
+import { recordDemoResult } from "@/lib/analytics-server";
 export const runtime = "nodejs";
 export const maxDuration = 60;
 const json = (data: unknown, status = 200, headers: Record<string, string> = {}) =>
@@ -26,6 +28,16 @@ function validateHeaders(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const startedAt = Date.now();
+  const response = await handleChat(request);
+  if (request.headers.has("x-portfolio-analytics")) {
+    const analyticsResponse = response.clone();
+    after(() => recordDemoResult(request, analyticsResponse, startedAt));
+  }
+  return response;
+}
+
+async function handleChat(request: Request) {
   const rejection = validateHeaders(request);
   // Consume bounded request bodies even when rejecting their headers. Returning
   // with an unread body can break the Workers proxy's next pooled request.
@@ -75,7 +87,10 @@ export async function POST(request: Request) {
     });
     if (response.status === 401)
       return json({ error: "Your sign-in expired or could not be verified. Sign in with Google again.", code: "sign_in_required" }, 401);
-    const data = await response.json().catch(() => null);
+    const data = await response.json().catch(() => null) as {
+      detail?: { code?: string }; response?: string; messages_remaining?: number;
+      courses_searched?: number; data_updated_at?: string;
+    } | null;
     if (response.status === 429) {
       switch (data?.detail?.code) {
         case "demo_limit_reached":
@@ -96,7 +111,7 @@ export async function POST(request: Request) {
     if (!response.ok)
       return json({ error: "The course service is temporarily unavailable. This attempt may still count toward your allowance.", code: "attempt_uncertain" }, response.status === 503 ? 503 : 502);
     if (typeof data?.response !== "string" || !data.response.trim() ||
-        !Number.isInteger(data.messages_remaining) || data.messages_remaining < 0 || data.messages_remaining > 2)
+        typeof data.messages_remaining !== "number" || !Number.isInteger(data.messages_remaining) || data.messages_remaining < 0 || data.messages_remaining > 2)
       return json({ error: "The service returned an incomplete answer. This attempt may still count toward your allowance.", code: "attempt_uncertain" }, 502);
     return json({
       response: data.response,
@@ -104,7 +119,7 @@ export async function POST(request: Request) {
       data_updated_at: typeof data.data_updated_at === "string" ? data.data_updated_at : null,
       messages_remaining: data.messages_remaining,
     });
-  } catch {
-    return json({ error: "The connection ended before an answer arrived. This attempt may still count toward your allowance; messages are never retried automatically.", code: "attempt_uncertain" }, 502);
+  } catch (error) {
+    return json({ error: "The connection ended before an answer arrived. This attempt may still count toward your allowance; messages are never retried automatically.", code: "attempt_uncertain" }, 502, error instanceof Error && error.name === "TimeoutError" ? { "X-Demo-Failure": "timeout" } : {});
   }
 }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { trimChatHistory, type ChatMessage } from "@/lib/chat-request";
 import { Mountain } from "./icons";
 import { ChatMessageContent } from "./chat-message";
+import { demoAnalyticsContext, track } from "@/lib/analytics-client";
 
 type GoogleIdentity = {
   initialize: (options: { client_id: string; callback: (result: { credential: string }) => void; auto_select: boolean }) => void;
@@ -19,7 +20,7 @@ declare global {
 let demoConfig: Promise<string | null> | null = null;
 function loadDemoClientId() {
   demoConfig ??= fetch("/api/demo/config", { cache: "no-store", credentials: "omit" })
-    .then(async (response) => response.ok ? response.json() : null)
+    .then(async (response) => response.ok ? await response.json() as { google_client_id?: string } : null)
     .then((data) => typeof data?.google_client_id === "string" ? data.google_client_id as string : null)
     .catch(() => null); // The project overview remains usable if configuration is unavailable.
   return demoConfig;
@@ -69,6 +70,7 @@ export function ChatDemo({ googleClientId }: { googleClientId: string }) {
   function initializeGoogle() {
     const identity = window.google?.accounts.id;
     if (!identity || !googleButton.current) {
+      track("demo_auth_result", "sierra-class-helper", { outcome: "load_failure" });
       setError("Google sign-in could not load. Please reload the page to try again.");
       return;
     }
@@ -77,6 +79,7 @@ export function ChatDemo({ googleClientId }: { googleClientId: string }) {
       auto_select: false,
       callback: ({ credential }) => {
         if (!mounted.current || busyRef.current || !credential) return;
+        track("demo_auth_result", "sierra-class-helper", { outcome: "credential_received" });
         token.current = credential;
         setSignedIn(true);
         // A new account must never inherit another account's conversation or quota.
@@ -107,13 +110,14 @@ export function ChatDemo({ googleClientId }: { googleClientId: string }) {
     const request = new AbortController();
     controller.current = request;
     const timeout = setTimeout(() => request.abort(), 55000);
+    const analytics = demoAnalyticsContext();
     try {
       const response = await fetch("/api/chat", {
         method: "POST", credentials: "omit", cache: "no-store",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token.current}` },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token.current}`, ...(analytics.header ? { "X-Portfolio-Analytics": analytics.header } : {}) },
         body: JSON.stringify({ message, conversation_history: history }), signal: request.signal,
       });
-      const data = await response.json();
+      const data = await response.json() as { code?: string; error?: string; response?: string; messages_remaining?: number; data_updated_at?: string };
       if (!mounted.current) return;
       if (response.status === 401) {
         token.current = null; setSignedIn(false);
@@ -122,13 +126,18 @@ export function ChatDemo({ googleClientId }: { googleClientId: string }) {
       if (data.code === "demo_daily_limit_reached" || data.code === "demo_auth_rate_limited") setPaused(true);
       if (data.code === "attempt_uncertain") setRemaining(null);
       if (!response.ok) throw new Error(data.error || "The request could not be completed.");
-      if (typeof data.response !== "string" || !Number.isInteger(data.messages_remaining) || data.messages_remaining < 0 || data.messages_remaining > 2) {
+      if (typeof data.response !== "string" || typeof data.messages_remaining !== "number" || !Number.isInteger(data.messages_remaining) || data.messages_remaining < 0 || data.messages_remaining > 2) {
         setRemaining(null);
         throw new Error("The service returned an incomplete answer. The attempt may still count.");
       }
       setRemaining(data.messages_remaining);
       setUpdatedAt(typeof data.data_updated_at === "string" && !Number.isNaN(Date.parse(data.data_updated_at)) ? data.data_updated_at : null);
-      setMessages((current) => [...current, { role: "assistant", content: data.response }]);
+      const answer = data.response;
+      setMessages((current) => [...current, { role: "assistant", content: answer }]);
+      // Only count answers after React has committed the successful response.
+      requestAnimationFrame(() => {
+        if (mounted.current && analytics.requestId) track("demo_answer_rendered", "sierra-class-helper", { request_id: analytics.requestId });
+      });
     } catch (cause) {
       if (!mounted.current) return;
       if (request.signal.aborted || cause instanceof TypeError || cause instanceof SyntaxError) {
@@ -152,7 +161,7 @@ export function ChatDemo({ googleClientId }: { googleClientId: string }) {
         <h3 id="live-demo-title">Ask your own question</h3>
         <p>Sign in with Google to search Sierra College courses live. Each account gets three questions in total, and a question can count even if the answer fails.</p>
         {!loadGoogle && <button className="button primary" onClick={() => setLoadGoogle(true)}>Load Google sign-in</button>}
-        {loadGoogle && <Script src="https://accounts.google.com/gsi/client" onReady={initializeGoogle} onError={() => setError("Google sign-in could not load. Please reload the page to try again.")} />}
+        {loadGoogle && <Script src="https://accounts.google.com/gsi/client" onReady={initializeGoogle} onError={() => { track("demo_auth_result", "sierra-class-helper", { outcome: "load_failure" }); setError("Google sign-in could not load. Please reload the page to try again."); }} />}
         <div ref={googleButton} hidden={!loadGoogle || signedIn} />
         {loadGoogle && !googleReady && !error && <p role="status">Loading Google sign-in…</p>}
         {signedIn && <button className="text-link" onClick={signOut} disabled={busy}>Sign out of this demo</button>}

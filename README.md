@@ -86,6 +86,8 @@ except for `.env.example`.
 
 ## Checks and tests
 
+Portfolio analytics setup, event definitions, privacy controls, and private reports are documented in [analytics/README.md](analytics/README.md).
+
 ```bash
 npm run lint
 npm test

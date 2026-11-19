@@ -15,6 +15,9 @@ const eslintConfig = defineConfig([
     ".vinext/**",
     ".wrangler/**",
     "next-env.d.ts",
+    "worker-configuration.d.ts",
+    "practice/.cache/**",
+    "practice/public/**",
   ]),
 ]);
 

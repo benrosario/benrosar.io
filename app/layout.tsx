@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { PortfolioAnalytics } from "@/components/portfolio-analytics";
 export const metadata: Metadata = {
   metadataBase: new URL("https://benrosar.io"),
   title: {
@@ -31,6 +32,7 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <PortfolioAnalytics />
         <a className="skip-link" href="#main-content">
           Skip to content
         </a>

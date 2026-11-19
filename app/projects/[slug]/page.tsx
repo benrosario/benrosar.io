@@ -48,7 +48,7 @@ export default async function ProjectPage({
   const project = projects.find((item) => item.slug === slug);
   if (!project) notFound();
   return (
-    <main className="case-study wrap">
+    <main className="case-study wrap" data-project-id={project.slug}>
       <div className="case-toolbar">
         <Link className="button primary" href="/#work">
           ← Back to selected work

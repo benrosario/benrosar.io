@@ -28,7 +28,12 @@
     "check:vinext": "vinext check",
     "check:cloudflare": "vinext-cloudflare deploy --dry-run",
     "test:integration:vinext": "TEST_RUNTIME=vinext node --test tests/integration/*.test.mjs",
-    "deploy:vinext:warm": "vinext-cloudflare deploy --experimental-warm-cdn-cache"
+    "deploy:vinext:warm": "vinext-cloudflare deploy --experimental-warm-cdn-cache",
+    "analytics:types": "wrangler types worker-configuration.d.ts --strict-vars false",
+    "analytics:migrate:local": "wrangler d1 migrations apply portfolio-analytics --local",
+    "analytics:migrate:remote": "wrangler d1 migrations apply portfolio-analytics --remote",
+    "analytics:report": "node scripts/analytics-report.mjs",
+    "deploy:analytics-maintenance": "wrangler deploy --config wrangler.analytics.jsonc"
   },
   "dependencies": {
     "@cloudflare/vite-plugin": "^1.54.10",

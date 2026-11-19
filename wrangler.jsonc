@@ -3,6 +3,8 @@
   "name": "benrosar-io",
   "workers_dev": true,
   "vars": {
+    "ANALYTICS_ENABLED": "true",
+    "CF_WEB_ANALYTICS_TOKEN": "",
     "SIERRA_API_URL": "https://api-production-4ae12.up.railway.app",
     "SIERRA_GOOGLE_CLIENT_ID": "964260374321-kdlm29nfa7vueu6u26nvbbbbsk1ofgr7.apps.googleusercontent.com"
   },
@@ -28,6 +30,17 @@
   "version_metadata": {
     "binding": "CF_VERSION_METADATA"
   },
+  "d1_databases": [{
+    "binding": "PORTFOLIO_ANALYTICS",
+    "database_name": "portfolio-analytics",
+    "database_id": "39c751b8-0a82-4c81-bc05-53a0c9311a5b",
+    "migrations_dir": "analytics/migrations"
+  }],
+  "ratelimits": [{
+    "name": "ANALYTICS_LIMIT",
+    "namespace_id": "6201",
+    "simple": { "limit": 30, "period": 60 }
+  }],
   "cache": {
     "enabled": false
   },
