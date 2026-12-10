@@ -68,7 +68,7 @@ export function resolveCollection(bank, cid) {
       const qs = p.b.filter(b => b.k).map(q => {
         let out = false, why = '';
         if (oos.has(q.id)) { out = true; why = ce.oosWhy?.[q.id] || C.scope.skipText || 'Out of scope'; }
-        else if (allowed && !keep.has(q.id)) {
+        else if (allowed && ce.scopeBasis !== 'staff' && !keep.has(q.id)) {
           const t = questionTopics(p, q);
           if (drop.has(q.id)) { out = true; why = ce.dropWhy?.[q.id] || 'Not covered on this exam'; }
           else if (!t) { out = true; why = 'No topic tags, so not counted'; }

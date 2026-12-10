@@ -101,7 +101,7 @@ export function validate(bank, course = CS61A) {
     for (const ex of V.exams) if (!ex.problems.length) E.push(`${w}: ${ex.id} has no problems in scope`);
     // Topic-based scope needs staff tags (or an explicit keep/drop) for every question it counts or excludes.
     if (C.scope.basis === 'topics') for (const ex of V.exams) for (const P of ex.problems) for (const x of P.qs)
-      if (!questionTopics(P.p, x.q) && !(C.exams.find(c => c.exam == ex.id).keep || []).includes(x.q.id) && !(C.exams.find(c => c.exam == ex.id).drop || []).includes(x.q.id)) E.push(`${w}: ${x.qid} has no topic tags and no keep/drop decision`);
+      if (C.exams.find(c => c.exam == ex.id).scopeBasis !== 'staff' && !questionTopics(P.p, x.q) && !(C.exams.find(c => c.exam == ex.id).keep || []).includes(x.q.id) && !(C.exams.find(c => c.exam == ex.id).drop || []).includes(x.q.id)) E.push(`${w}: ${x.qid} has no topic tags and no keep/drop decision`);
     const T = C.timed;
     if (T.pool === 'modified' && !bank.timed[T.set]) E.push(`${w}: unknown timed set ${T.set}`);
     const pool = timedPool(bank, V);

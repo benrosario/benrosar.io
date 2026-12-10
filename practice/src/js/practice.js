@@ -252,6 +252,7 @@ ${!hasPlayground ? '' : `<button type="button" data-act="play"><span class="path
 <section id="home-exams" aria-labelledby="home-exams-title" tabindex="-1"><div class="home-section-head"><h3 id="home-exams-title">Browse exams</h3><div class="home-study"><label for="study">Studying for</label></div></div>
 <p class="mut homecoverage" hidden></p>
 <p class="mut homeadvice" hidden></p>
+<details class="homescope" hidden><summary>Final scope and past exam exclusions</summary><div></div></details>
 <div class="homefilters"></div><p class="homecounts"></p><div class="homeexamlist"></div></section>
 <details class="homeprogress"><summary>Progress across all study options</summary><ol class="cprogs">${rows}</ol></details>
 <p class="homeoff"><span class="offl" hidden></span></p></section>`;
@@ -273,6 +274,14 @@ export function refreshHomeCollection() {
   // Course staff's practice advice for this exam (which past exams to prioritize, picks not on this site).
   const advice = home.querySelector('.homeadvice');
   advice.textContent = st.view.advice || ''; advice.hidden = !advice.textContent;
+  const scope = st.view.scope, details = home.querySelector('.homescope');
+  details.hidden = !scope.pastFinals;
+  if (scope.pastFinals) {
+    const semesters = Object.entries(scope.pastFinals).map(([term, skips]) =>
+      `<li><strong>${esc(term)}</strong> · Skip ${skips.map(esc).join(', ')}</li>`).join('');
+    details.querySelector('div').innerHTML = `<p>${esc(scope.note)}</p><ul>${semesters}</ul>
+      <p><a href="${esc(st.view.coverage.url)}">Final exam logistics</a> · <a href="${esc(scope.indexUrl)}">Staff past exam index</a></p>`;
+  }
   const last = st.view.exams.findIndex(ex => ex.id === cs().last), X = st.S._pt, live = X && !X.done;
   const resume = home.querySelector('.homeresume'); resume.hidden = last < 0 && !live;
   resume.innerHTML = resume.hidden ? '' : `<span>Continue where you left off</span><div class="homebtns">${last >= 0 ? `<button type="button" data-act="last">Continue ${esc(st.view.exams[last].t)}</button>` : ''}${live ? `<button type="button" data-act="resume">Resume ${esc(st.views[X.c]?.label || '')} practice exam</button>` : ''}</div>`;

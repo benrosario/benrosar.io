@@ -4,10 +4,10 @@
  "ref": "the final",
  "sub": "Comprehensive",
  "coverage": {
-  "text": "Fall 2026 Final (Fri 12/18, 11:30am–2:30pm, 75 points, paper). The course pages don’t state its scope; this option assumes the whole course, including Gleam (which replaced Scheme this semester).",
-  "url": "https://cs61a.org/fa26/"
+  "text": "Fall 2026 final · Friday, Dec 18, 11:30 am to 2:30 pm (170 minutes of exam time). Covers lectures 1 through 36, ending with SQL aggregation. Gleam replaces Scheme. Browsers, applications, and interpreters are in scope.",
+  "url": "https://edstem.org/us/courses/100850/discussion/8567016"
  },
- "advice": "Recommended problems (★ and ◆) are everything course staff recommended for Midterms 1–3; each says which exam it was picked for. As of 10/29/2026, staff haven’t named final practice problems. A TA said to assume everything through the end of the course may be on the final, with detailed scope posted about a week before the exam.",
+ "advice": "Staff recommend starting with Prof. DeNero’s past finals. The stars and diamonds identify earlier midterm recommendations.",
  "picksFrom": [
   "midterm1",
   "midterm2",
@@ -33,9 +33,7 @@
    "OBJECTS",
    "INHERITANCE",
    "REPRESENTATION",
-   "MUTABLE_TREES",
    "LINKED_LISTS",
-   "GROWTH",
    "EFFICIENCY",
    "INTERPRETERS",
    "SQL",
@@ -45,7 +43,7 @@
    "IMMUTABLE_DATA",
    "PATTERN_MATCHING"
   ],
-  "note": "Problems are included when every topic tagged on them is on the course’s in-scope topic list, plus Gleam, which replaced Scheme this semester and is on the final. Scheme questions stay out of scope. That classification is this site’s, not a staff recommendation; the Gleam topic tags are this site’s too until the course staff publish theirs.",
+  "note": "Trees and linked lists can be traversed and copied. Mutating either is out of scope. Efficiency includes counting operations, memoization, and list costs. Orders of growth, __str__, try/except, and SQL syntax introduced after lecture 36 are out of scope. Later SQL syntax can appear in a prompt.",
   "why": {
    "SCHEME": "Scheme isn’t taught this semester (Gleam replaced it)",
    "SCHEME_LISTS": "Scheme isn’t taught this semester (Gleam replaced it)",
@@ -53,6 +51,86 @@
    "MACROS": "Scheme isn’t taught this semester (Gleam replaced it)",
    "TAIL_RECURSION": "Scheme isn’t taught this semester (Gleam replaced it)",
    "PROGRAMS_AS_DATA": "Scheme isn’t taught this semester (Gleam replaced it)"
+  },
+  "skipText": "Course staff excluded this part from the Fall 2026 final.",
+  "indexUrl": "https://edstem.org/us/courses/100850/discussion/8569272",
+  "pastFinals": {
+   "Fall 2025": [
+    "2c",
+    "5",
+    "6",
+    "9"
+   ],
+   "Spring 2025": [
+    "2c",
+    "2d",
+    "4b",
+    "5c",
+    "7"
+   ],
+   "Fall 2024": [
+    "4biv",
+    "5c",
+    "7",
+    "9"
+   ],
+   "Spring 2024": [
+    "3av",
+    "3c",
+    "4",
+    "5b",
+    "6",
+    "7"
+   ],
+   "Fall 2023": [
+    "3d",
+    "3f",
+    "5",
+    "6",
+    "7",
+    "9a"
+   ],
+   "Spring 2023": [
+    "1a",
+    "1d",
+    "5b",
+    "8b"
+   ],
+   "Summer 2026": [
+    "1.1–1.4",
+    "4.6–4.11",
+    "6",
+    "7",
+    "8",
+    "10"
+   ],
+   "Spring 2026": [
+    "1a",
+    "1d",
+    "2",
+    "3",
+    "5",
+    "7"
+   ],
+   "Summer 2025": [
+    "1",
+    "3g",
+    "4",
+    "5b",
+    "5c",
+    "5d",
+    "7",
+    "8e",
+    "9"
+   ],
+   "Summer 2024": [
+    "4",
+    "5av–vii",
+    "5b",
+    "5c",
+    "6",
+    "7"
+   ]
   }
  },
  "timed": {
@@ -134,26 +212,68 @@
  "exams": [
   {
    "exam": "61a-fa25-final",
-   "note": "The most recent final from Prof. DeNero.",
-   "keep": [
-    25,
-    26
+   "skip": [
+    "2c",
+    "5",
+    "6",
+    "9"
    ],
-   "tips": {
-    "61a-fa25-final/5": [
-     {
-      "k": "note",
-      "t": "Classified by this site: the course staff haven’t tagged this asynchronous-programming problem. It was on the Fall 2025 final (same instructors), but the Fall 2026 course pages don’t confirm coroutines are on this final."
-     }
-    ]
-   }
+   "note": "Staff confirmed that Q4 is in scope.",
+   "scopeBasis": "staff",
+   "oos": [
+    5,
+    25,
+    26,
+    37,
+    38
+   ]
   },
   {
    "exam": "61a-su26-final",
-   "note": "The most recent past final; its Scheme questions are left out because Gleam replaced Scheme this semester."
+   "skip": [
+    "1.1–1.4",
+    "4.6–4.11",
+    "6",
+    "7",
+    "8",
+    "10"
+   ],
+   "scopeBasis": "staff",
+   "oos": [
+    1,
+    2,
+    3,
+    4,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    42,
+    43,
+    44,
+    45
+   ]
   },
   {
-   "exam": "61a-sp25-final"
+   "exam": "61a-sp25-final",
+   "skip": [
+    "2c",
+    "2d",
+    "4b",
+    "5c",
+    "7"
+   ],
+   "scopeBasis": "staff",
+   "oos": [
+    12,
+    13,
+    17,
+    18,
+    19,
+    22
+   ]
   },
   {
    "exam": "61a-fa26-gleam-adapted",
@@ -165,36 +285,192 @@
   },
   {
    "exam": "61a-su25-final",
-   "note": "Its Scheme questions are out of scope, since Gleam replaced Scheme this semester; some are adapted to Gleam in “Scheme problems adapted to Gleam”."
+   "skip": [
+    "1",
+    "3g",
+    "4",
+    "5b",
+    "5c",
+    "5d",
+    "7",
+    "8e",
+    "9"
+   ],
+   "scopeBasis": "staff",
+   "oos": [
+    1,
+    2,
+    3,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    49,
+    52,
+    53,
+    54,
+    55,
+    56
+   ]
   },
   {
    "exam": "61a-su24-final",
-   "note": "Its Scheme questions are out of scope, since Gleam replaced Scheme this semester; some are adapted to Gleam in “Scheme problems adapted to Gleam”."
+   "skip": [
+    "4",
+    "5av–vii",
+    "5b",
+    "5c",
+    "6",
+    "7"
+   ],
+   "scopeBasis": "staff",
+   "oos": [
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36,
+    37,
+    38,
+    39,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61
+   ]
   },
   {
    "exam": "61a-su23-final",
-   "note": "Its Scheme questions are out of scope, since Gleam replaced Scheme this semester; some are adapted to Gleam in “Scheme problems adapted to Gleam”."
+   "note": "Its Scheme questions are out of scope, since Gleam replaced Scheme this semester; some are adapted to Gleam in “Scheme problems adapted to Gleam”.",
+   "drop": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20
+   ],
+   "dropWhy": {
+    "15": "Tree and linked-list mutation are out of scope.",
+    "16": "Tree and linked-list mutation are out of scope.",
+    "17": "Tree and linked-list mutation are out of scope.",
+    "18": "Tree and linked-list mutation are out of scope.",
+    "19": "Tree and linked-list mutation are out of scope.",
+    "20": "Tree and linked-list mutation are out of scope."
+   }
   },
   {
-   "exam": "61a-fa25-mt2"
+   "exam": "61a-fa25-mt2",
+   "drop": [
+    3
+   ],
+   "dropWhy": {
+    "3": "Orders of growth are out of scope."
+   }
   },
   {
-   "exam": "61a-sp25-mt2"
+   "exam": "61a-sp25-mt2",
+   "drop": [
+    7
+   ],
+   "dropWhy": {
+    "7": "Orders of growth are out of scope."
+   }
   },
   {
-   "exam": "61a-fa24-mt2"
+   "exam": "61a-fa24-mt2",
+   "drop": [
+    8
+   ],
+   "dropWhy": {
+    "8": "Orders of growth are out of scope."
+   }
   },
   {
-   "exam": "61a-sp24-mt2"
+   "exam": "61a-sp24-mt2",
+   "drop": [
+    4
+   ],
+   "dropWhy": {
+    "4": "Orders of growth are out of scope."
+   }
   },
   {
-   "exam": "61a-fa23-mt2"
+   "exam": "61a-fa23-mt2",
+   "drop": [
+    12,
+    26
+   ],
+   "dropWhy": {
+    "12": "Implementing __str__ is out of scope.",
+    "26": "Orders of growth are out of scope."
+   }
   },
   {
-   "exam": "61a-sp23-mt2"
+   "exam": "61a-sp23-mt2",
+   "drop": [
+    12,
+    20
+   ],
+   "dropWhy": {
+    "12": "Orders of growth are out of scope.",
+    "20": "Tree and linked-list mutation are out of scope."
+   }
   },
   {
-   "exam": "61a-sp26-mt2"
+   "exam": "61a-sp26-mt2",
+   "drop": [
+    32,
+    33
+   ],
+   "dropWhy": {
+    "32": "Orders of growth are out of scope.",
+    "33": "Orders of growth are out of scope."
+   }
   },
   {
    "exam": "61a-fa26-mt1",
@@ -221,7 +497,13 @@
   },
   {
    "exam": "61a-su24-midterm",
-   "note": "A summer midterm."
+   "note": "A summer midterm.",
+   "drop": [
+    44
+   ],
+   "dropWhy": {
+    "44": "Orders of growth are out of scope."
+   }
   }
  ]
 }

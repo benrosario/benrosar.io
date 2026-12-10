@@ -48,14 +48,24 @@ test('out of scope is relative to the selected study option', () => {
   assert.equal(find('midterm2', q).oos, true);
   assert.match(find('midterm2', q).why, /mutation/);
   assert.equal(find('final', q).oos, false);
-  // Staff skipped 2(c) of Fall 2024 Midterm 2 for Midterm 3; it is an efficiency question, which is on the final.
+  // Staff skipped 2(c) of Fall 2024 Midterm 2 for Midterm 3; it asks for an order of growth, also excluded on the final.
   assert.equal(find('midterm3', '61a-fa24-mt2|8').oos, true);
-  assert.equal(find('final', '61a-fa24-mt2|8').oos, false);
+  assert.equal(find('final', '61a-fa24-mt2|8').oos, true);
   // Scheme isn't on the Fall 2026 topic list, so Scheme parts are out of scope for the final.
   const scheme = find('final', '61a-su23-final|7');
   assert.equal(scheme.oos, true); assert.match(scheme.why, /Scheme/);
   // Midterm 1 doesn't include recursion.
   assert.equal(views.midterm1.exams.some(ex => ex.problems.some(P => P.qs.some(x => !x.oos && (questionTopics(P.p, x.q) || []).includes('RECURSION')))), false);
+});
+
+test('final index preserves the eligible parts of mixed problems', () => {
+  for (const [exam, keep, skip] of [
+    ['fa25', 20, 5], ['sp25', 16, 17], ['su26', 28, 29],
+    ['su25', 13, 14], ['su24', 30, 31],
+  ]) {
+    assert.equal(find('final', `61a-${exam}-final|${keep}`).oos, false);
+    assert.equal(find('final', `61a-${exam}-final|${skip}`).oos, true);
+  }
 });
 
 test('recommendations belong to their collection', () => {
