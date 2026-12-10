@@ -94,16 +94,18 @@ export async function build(out, { course: id = DEFAULT_COURSE, allowInvalid = f
   const order = ['py', 'gleam'].filter(l => rt[l]);
   const runtimes = JSON.stringify({ ...Object.fromEntries(order.map(l => [l, list(rt[l].base, rt[l].files)])), shell });
   const swSrc = readFileSync(join(ROOT, 'src/sw.js'), 'utf8'), swManifest = { shell, runtimes: order.map(l => '/' + rt[l].base) };
-  const sw = swSrc.replace('/*MANIFEST*/ null', JSON.stringify({ version: hash(swSrc + JSON.stringify(swManifest)), ...swManifest }));
   const attrs = ['gleam', 'py'].filter(l => rt[l]).map(l => ` data-${l}-worker="/${name[rt[l].key]}" data-${l}-base="/${rt[l].base}"`).join('');
   // The page's course details (course.js), and the course's names and storage key in the page shell.
   // sites: every course's site, for the header's course switcher (chrome.js).
   const sites = COURSES.map(c => loadCourse(c)).map(({ id, name, blurb, url, dev }) => ({ id, name, blurb, url, dev }));
   const pageCourse = { id: course.id, name: course.name, ai: course.ai, url: course.url, langs, topics: course.topics, sites };
   const fill = { TITLE: course.title, HEADING: course.heading, KEY: `cs${course.id}-practice-v2` };
-  const html = readFileSync(join(ROOT, 'src/index.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => fill[k])
+  const page = readFileSync(join(ROOT, 'src/index.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => fill[k])
     .replace('<!--STYLES-->', `<link rel="stylesheet" href="/${name.css}">\n<link rel="preload" href="/${name.content}" as="fetch" crossorigin>`)
     .replace('<!--SCRIPTS-->', `<script type="application/json" id="course">${JSON.stringify(pageCourse)}</script>\n<script type="application/json" id="runtimes">${runtimes}</script>\n<script src="/${name.app}" data-content="/${name.content}"${attrs} defer></script>`);
+  const version = hash(page + swSrc + JSON.stringify(swManifest));
+  const html = page.replace(' data-content=', ` data-version="${version}" data-content=`);
+  const sw = swSrc.replace('/*MANIFEST*/ null', JSON.stringify({ version, ...swManifest }));
   rmSync(out, { recursive: true, force: true });
   mkdirSync(join(out, 'assets'), { recursive: true });
   for (const k in files) writeFileSync(join(out, name[k]), files[k]);

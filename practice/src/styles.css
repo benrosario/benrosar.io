@@ -471,3 +471,6 @@ html{scroll-padding-bottom:calc(var(--fh,49px) + 16px)}
 .crsp a[aria-current]{color:var(--acc)}.crsp a svg{flex:none;width:18px;height:18px}
 @media (prefers-reduced-motion:reduce){.crsp,#crsb svg{transition:none}}
 @media (max-width:760px){.crs{position:static}.crsp{top:calc(100% + 6px);left:12px;right:12px;width:auto;transform-origin:top center}#crsb{gap:5px;padding:4px 6px}}
+
+#version-notice:not([hidden]){position:fixed;z-index:8;inset-inline-end:1rem;bottom:calc(var(--fh,49px) + .75rem);max-width:calc(100% - 2rem);display:flex;align-items:center;gap:1rem;padding:.6rem 1rem;background:var(--card);color:var(--ink);border:1px solid currentColor;border-radius:.6rem;font-size:.9rem}
+#version-notice button{font:inherit;color:inherit;background:transparent;border:0;text-decoration:underline;cursor:pointer;padding:.5rem}

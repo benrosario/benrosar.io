@@ -14,6 +14,7 @@ import { initFeedback } from './feedback.js';
 import { prefetchRuntimes } from './runtimes.js';
 import { initNav, navReady } from './nav.js';
 import { initPlayground } from './playground.js';
+import { recordVisit } from './version-notice.js';
 import { initOffline } from './offline.js';
 
 const TAG = document.currentScript || document.querySelector('script[data-content]'), CONTENT = TAG.dataset.content;
@@ -28,6 +29,7 @@ initOffline(); // the service worker, before anything else is fetched
 async function boot() {
   const bank = await fetch(CONTENT).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   const ids = bank.collections.map(c => c.id);
+  const updated = await recordVisit(TAG.dataset.version);
   st.bank = bank;
   st.S = load({ legacyOrder: bank.legacyOrder, defaultCollection: bank.defaultCollection, collections: ids }, undefined, reportSaving);
   st.save = saver(st.S, undefined, reportSaving);
@@ -45,6 +47,12 @@ async function boot() {
   initTimed();
   await initPlayground(); // opens it for a playground link or a share link
   navReady();
+  if (updated) {
+    const notice = $('#version-notice');
+    notice.hidden = false;
+    notice.querySelector('[role=status]').textContent = 'The practice site has been updated.';
+    notice.querySelector('button').onclick = () => { notice.hidden = true; };
+  }
 }
 boot().catch(err => {
   console.error(err);
