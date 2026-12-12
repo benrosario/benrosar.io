@@ -55,6 +55,16 @@ export async function loadBank(id = DEFAULT_COURSE) {
   const timed = {};
   if (existsSync(join(ROOT, C + 'timed'))) for (const f of readdirSync(join(ROOT, C + 'timed')).filter(f => f.endsWith('.json'))) timed[f.replace(/\.json$/, '')] = json(C + 'timed/' + f);
   enrich(exams);
+  // pickInScope ({k, t}) marks every question of that exam that isn't out of scope (oos) as a k pick, with tip t on each
+  // problem that has one: for a staff-scoped past final where everything not skipped is recommended.
+  for (const C of collections) for (const ce of C.exams) if (ce.pickInScope) {
+    const e = exams.find(x => x.id === ce.exam), oos = new Set(ce.oos || []), { k, t } = ce.pickInScope;
+    for (const p of e.p) {
+      const ids = p.b.filter(b => b.k && !oos.has(b.id)).map(b => b.id); if (!ids.length) continue;
+      (ce.picks ||= {})[k] = [...new Set([...ce.picks[k] || [], ...ids])];
+      ((ce.tips ||= {})[p.id] ||= []).push({ k, t });
+    }
+  }
   // Each past exam's instructors, from its semester ("61a-fa25-mt2" → fa25). Site-written sets have none.
   const by = json(C + 'instructors.json').semesters;
   for (const e of exams) if (!e.src?.site && !e.src?.adapted && by[e.id.split('-')[1]]) e.by = by[e.id.split('-')[1]];

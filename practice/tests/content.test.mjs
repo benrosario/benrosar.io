@@ -74,9 +74,13 @@ test('recommendations belong to their collection', () => {
   assert.equal(tagged('midterm2'), 47); // Prof. DeNero's Midterm 2 picks on exams this site has
   assert.ok(views.midterm2.exams.every(ex => ex.problems.every(P => P.qs.every(x => !x.tags.length || !x.oos)))); // no pick is out of scope
   assert.equal(tagged('midterm1'), 0); assert.ok(views.midterm1.noPicks);
-  // The Final's picks are the midterms' picks combined (each question once), and every one counts toward the Final.
+  // The Final's picks are the midterms' picks combined (each question once), plus every in-scope question of the past
+  // finals Prof. DeNero recommended whole (pickInScope); every one counts toward the Final.
   const picked = cid => new Set(views[cid].exams.flatMap(ex => ex.problems.flatMap(P => P.qs.filter(x => x.tags.length).map(x => x.qid))));
-  assert.deepEqual([...picked('final')].sort(), [...new Set([...picked('midterm1'), ...picked('midterm2'), ...picked('midterm3')])].sort());
+  const whole = ['61a-fa25-final', '61a-sp25-final'], inScope = views.final.exams.filter(ex => whole.includes(ex.id)).flatMap(ex => ex.problems.flatMap(P => P.qs.filter(x => !x.oos).map(x => x.qid)));
+  assert.ok(inScope.length > 0);
+  assert.deepEqual([...picked('final')].sort(), [...new Set([...picked('midterm1'), ...picked('midterm2'), ...picked('midterm3'), ...inScope])].sort());
+  assert.ok(views.final.exams.find(ex => ex.id === '61a-fa25-final').problems.flatMap(P => P.qs).filter(x => x.oos).every(x => !x.tags.length)); // skipped parts stay unstarred
   assert.ok(views.final.exams.every(ex => ex.problems.every(P => P.qs.every(x => !x.tags.length || !x.oos))));
   assert.ok(views.final.exams.find(ex => ex.id === '61a-fa25-mt2').problems.find(P => P.p.n === '4').tips.some(t => /for Midterm 2/.test(t.t)));
 });

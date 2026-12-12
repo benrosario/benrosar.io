@@ -212,6 +212,7 @@
  "exams": [
   {
    "exam": "61a-fa25-final",
+   "pickInScope": {"k": "dn", "t": "Recommended by Prof. DeNero for the final: every part not marked out of scope (Ed #1919)"},
    "skip": [
     "2c",
     "5",
@@ -258,6 +259,7 @@
   },
   {
    "exam": "61a-sp25-final",
+   "pickInScope": {"k": "dn", "t": "Recommended by Prof. DeNero for the final: every part not marked out of scope (Ed #1920)"},
    "skip": [
     "2c",
     "2d",
